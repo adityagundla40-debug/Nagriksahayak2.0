@@ -85,7 +85,7 @@ function buildCity() {
 function buildGarbage() {
     garbageGroup = new THREE.Group();
     const garbageColors = [0x4a3728, 0x3d3d00, 0x2d4a1e, 0x5a3a1a, 0x4a4a30];
-    // Garbage piles
+    // Garbage piles — placed on sidewalks, not on the road
     for (let i = 0; i < 15; i++) {
         const pile = new THREE.Group();
         for (let j = 0; j < 3 + Math.floor(Math.random() * 4); j++) {
@@ -98,7 +98,10 @@ function buildGarbage() {
             g.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
             pile.add(g);
         }
-        pile.position.set(-2 + Math.random() * 4, 0, -30 + Math.random() * 60);
+        // Place on sidewalks: x between 3.5-6 on either side
+        const side = i % 2 === 0 ? 1 : -1;
+        const xPos = side * (3.8 + Math.random() * 2.5);
+        pile.position.set(xPos, 0, -30 + Math.random() * 60);
         pile.visible = false;
         garbageGroup.add(pile);
     }
@@ -118,7 +121,7 @@ function buildGarbage() {
 // === BUILD CLEAN ELEMENTS ===
 function buildCleanElements() {
     cleanGroup = new THREE.Group();
-    // Trees
+    // Trees — placed along sidewalks, evenly on both sides of the road
     for (let i = 0; i < 20; i++) {
         const tree = new THREE.Group();
         const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 1.5, 6), new THREE.MeshPhongMaterial({ color: 0x4a3020, flatShading: true }));
@@ -127,15 +130,21 @@ function buildCleanElements() {
         const leaves = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2, 6), new THREE.MeshPhongMaterial({ color: 0x00aa44, flatShading: true, emissive: 0x004422, emissiveIntensity: 0.2 }));
         leaves.position.y = 2.2;
         tree.add(leaves);
-        tree.position.set(-3 + Math.random() * 6, 0, -35 + Math.random() * 70);
+        // Place trees on sidewalks: alternating sides, x between 4-10
+        const side = i % 2 === 0 ? 1 : -1;
+        const xPos = side * (4 + Math.random() * 6);
+        tree.position.set(xPos, 0, -35 + i * 3.5);
         tree.visible = false;
         tree.scale.set(0, 0, 0);
         cleanGroup.add(tree);
     }
-    // Flowers
+    // Flowers — placed on sidewalks next to buildings
     for (let i = 0; i < 30; i++) {
         const flower = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), new THREE.MeshBasicMaterial({ color: [0xff6699, 0xffcc00, 0xff6b35, 0xaa55ff][Math.floor(Math.random() * 4)] }));
-        flower.position.set(-4 + Math.random() * 8, 0.1, -30 + Math.random() * 60);
+        // Place flowers on sidewalks: x between 3.5-8 on either side
+        const side = i % 2 === 0 ? 1 : -1;
+        const xPos = side * (3.8 + Math.random() * 4);
+        flower.position.set(xPos, 0.1, -30 + Math.random() * 60);
         flower.visible = false;
         flower.scale.set(0, 0, 0);
         cleanGroup.add(flower);
