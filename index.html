@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nagrik Sahayak — AI Powered Smart Garbage Detection</title>
+    <meta name="description" content="Nagrik Sahayak is an AI-powered Smart Garbage Detection and Management System using computer vision to keep cities clean.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                        space: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            900: '#0a0a0f',
+                            800: '#12121a',
+                            700: '#1a1a2e',
+                            600: '#252540',
+                        },
+                        accent: {
+                            cyan: '#00f0ff',
+                            green: '#00ff88',
+                            purple: '#a855f7',
+                            orange: '#ff6b35',
+                            red: '#ff3366',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- GSAP + ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-dark-900 text-white font-inter overflow-x-hidden">
+
+    <!-- Preloader -->
+    <div id="preloader" class="fixed inset-0 z-[9999] bg-dark-900 flex items-center justify-center">
+        <div class="text-center">
+            <div class="loader-ring mb-6"></div>
+            <p class="text-accent-cyan font-space text-lg tracking-widest uppercase">Loading Nagrik Sahayak</p>
+            <div class="w-48 h-1 bg-dark-700 rounded-full mt-4 mx-auto overflow-hidden">
+                <div id="loader-bar" class="h-full bg-gradient-to-r from-accent-cyan to-accent-green rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-500">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent-cyan to-accent-green flex items-center justify-center font-space font-bold text-dark-900 text-lg">
+                    NS
+                </div>
+                <span class="font-space font-semibold text-xl tracking-tight">Nagrik Sahayak</span>
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#hero" class="nav-link text-sm text-gray-400 hover:text-accent-cyan transition-colors">Home</a>
+                <a href="#problem" class="nav-link text-sm text-gray-400 hover:text-accent-cyan transition-colors">Problem</a>
+                <a href="#detection" class="nav-link text-sm text-gray-400 hover:text-accent-cyan transition-colors">Detection</a>
+                <a href="#map" class="nav-link text-sm text-gray-400 hover:text-accent-cyan transition-colors">Map</a>
+                <a href="#route" class="nav-link text-sm text-gray-400 hover:text-accent-cyan transition-colors">Routes</a>
+                <a href="#transform" class="nav-link text-sm text-gray-400 hover:text-accent-cyan transition-colors">Impact</a>
+                <a href="#demo" class="cta-nav-btn text-sm font-medium px-5 py-2 rounded-full">Try Demo</a>
+            </div>
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden text-white">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Three.js Canvas Container -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Scroll Progress -->
+    <div class="fixed top-0 left-0 w-full h-1 z-[60]">
+        <div id="scroll-progress" class="h-full bg-gradient-to-r from-accent-cyan via-accent-green to-accent-purple" style="width: 0%"></div>
+    </div>
+
+    <!-- ===== SECTION 1: HERO ===== -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center">
+        <div class="hero-content text-center z-10 px-4">
+            <div class="overflow-hidden mb-4">
+                <p class="hero-tag font-space text-accent-cyan text-sm md:text-base tracking-[0.3em] uppercase opacity-0">AI-Powered Smart City Solution</p>
+            </div>
+            <div class="overflow-hidden">
+                <h1 class="hero-title font-space font-bold text-4xl md:text-6xl lg:text-8xl leading-tight opacity-0">
+                    <span class="block">AI Powered Smart</span>
+                    <span class="block text-gradient">Garbage Detection</span>
+                </h1>
+            </div>
+            <div class="overflow-hidden mt-6">
+                <p class="hero-subtitle text-gray-400 text-base md:text-xl max-w-2xl mx-auto opacity-0">
+                    Making cities cleaner with computer vision and smart waste management.
+                </p>
+            </div>
+            <div class="mt-10 opacity-0 hero-cta">
+                <a href="#problem" class="explore-btn group relative inline-flex items-center gap-3 px-8 py-4 rounded-full font-space font-semibold text-dark-900 text-base md:text-lg overflow-hidden">
+                    <span class="relative z-10">Explore the System</span>
+                    <svg class="relative z-10 w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                    </svg>
+                    <div class="explore-btn-glow"></div>
+                </a>
+            </div>
+            <!-- Scroll indicator -->
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 scroll-indicator opacity-0">
+                <div class="w-6 h-10 border-2 border-gray-600 rounded-full flex items-start justify-center p-1">
+                    <div class="w-1.5 h-3 bg-accent-cyan rounded-full scroll-dot"></div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2 tracking-widest">SCROLL</p>
+            </div>
+        </div>
+        <!-- Particle overlay -->
+        <div id="hero-particles" class="absolute inset-0 pointer-events-none"></div>
+    </section>
+
+    <!-- ===== SECTION 2: PROBLEM ===== -->
+    <section id="problem" class="relative min-h-screen flex items-center">
+        <div class="max-w-7xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
+            <div class="problem-text z-10">
+                <span class="inline-block px-4 py-1.5 rounded-full border border-accent-red/30 text-accent-red text-xs font-space tracking-widest uppercase mb-6 section-tag">The Problem</span>
+                <h2 class="font-space font-bold text-3xl md:text-5xl leading-tight mb-6">
+                    <span class="block text-white">Invisible Waste,</span>
+                    <span class="block text-accent-red">Visible Impact</span>
+                </h2>
+                <p class="text-gray-400 text-lg leading-relaxed mb-8">
+                    Garbage often remains unnoticed for days causing pollution and health risks. Overflowing bins, illegal dumping, and delayed collection create unsanitary conditions across cities.
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="stat-card glass-panel p-4 rounded-2xl">
+                        <p class="text-3xl font-bold text-accent-red font-space">62%</p>
+                        <p class="text-sm text-gray-400 mt-1">Garbage goes undetected for over 48 hours</p>
+                    </div>
+                    <div class="stat-card glass-panel p-4 rounded-2xl">
+                        <p class="text-3xl font-bold text-accent-orange font-space">3.4M</p>
+                        <p class="text-sm text-gray-400 mt-1">Tonnes of waste mismanaged annually in India</p>
+                    </div>
+                </div>
+            </div>
+            <div class="problem-visual relative z-10">
+                <div class="glass-panel rounded-3xl p-6 relative overflow-hidden">
+                    <div id="problem-canvas-container" class="w-full aspect-video rounded-2xl overflow-hidden bg-dark-800"></div>
+                    <!-- Floating hotspot labels -->
+                    <div class="hotspot hotspot-1 absolute opacity-0">
+                        <div class="glass-panel-red px-3 py-1.5 rounded-lg text-xs font-space flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-accent-red animate-pulse"></span>
+                            Garbage Hotspot Detected
+                        </div>
+                    </div>
+                    <div class="hotspot hotspot-2 absolute opacity-0">
+                        <div class="glass-panel-red px-3 py-1.5 rounded-lg text-xs font-space flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-accent-orange animate-pulse"></span>
+                            Overflow Alert
+                        </div>
+                    </div>
+                    <div class="hotspot hotspot-3 absolute opacity-0">
+                        <div class="glass-panel-red px-3 py-1.5 rounded-lg text-xs font-space flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-accent-red animate-pulse"></span>
+                            Illegal Dumping
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SECTION 3: AI DETECTION ===== -->
+    <section id="detection" class="relative min-h-screen flex items-center">
+        <div class="max-w-7xl mx-auto px-6 py-20">
+            <div class="text-center mb-16 z-10 relative">
+                <span class="inline-block px-4 py-1.5 rounded-full border border-accent-cyan/30 text-accent-cyan text-xs font-space tracking-widest uppercase mb-6 section-tag">AI Detection</span>
+                <h2 class="font-space font-bold text-3xl md:text-5xl leading-tight">
+                    <span class="block text-white">Computer Vision</span>
+                    <span class="block text-gradient">Garbage Detection</span>
+                </h2>
+            </div>
+            
+            <div class="detection-viewport glass-panel rounded-3xl p-4 md:p-8 relative overflow-hidden max-w-5xl mx-auto">
+                <!-- Camera View Simulation -->
+                <div id="detection-canvas-container" class="w-full aspect-video rounded-2xl overflow-hidden bg-dark-800 relative">
+                    <!-- Bounding boxes overlaid -->
+                    <div class="bbox bbox-1">
+                        <div class="bbox-label">
+                            <span class="text-accent-green">■</span> Garbage Pile — <span class="text-accent-green">94%</span>
+                        </div>
+                    </div>
+                    <div class="bbox bbox-2">
+                        <div class="bbox-label">
+                            <span class="text-accent-cyan">■</span> Overflowing Bin — <span class="text-accent-cyan">89%</span>
+                        </div>
+                    </div>
+                    <div class="bbox bbox-3">
+                        <div class="bbox-label">
+                            <span class="text-accent-orange">■</span> Plastic Waste — <span class="text-accent-orange">91%</span>
+                        </div>
+                    </div>
+                    <!-- Scan line -->
+                    <div class="scan-line"></div>
+                    <!-- Drone icon -->
+                    <div class="drone-indicator">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-accent-cyan">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 14l-2-2m0 0l2-2m-2 2h12M5.5 7.5L3 10l2.5 2.5M18.5 7.5L21 10l-2.5 2.5M7 5l5-3 5 3M7 19l5 3 5-3"/>
+                        </svg>
+                        <span class="text-[10px] text-accent-cyan font-space ml-1">DRONE CAM</span>
+                    </div>
+                </div>
+                <!-- Detection Stats -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+                    <div class="glass-panel-dark rounded-xl p-3 text-center detection-stat">
+                        <p class="text-2xl font-bold text-accent-green font-space counter" data-target="147">0</p>
+                        <p class="text-xs text-gray-500 mt-1">Objects Detected</p>
+                    </div>
+                    <div class="glass-panel-dark rounded-xl p-3 text-center detection-stat">
+                        <p class="text-2xl font-bold text-accent-cyan font-space">94.2%</p>
+                        <p class="text-xs text-gray-500 mt-1">Avg Confidence</p>
+                    </div>
+                    <div class="glass-panel-dark rounded-xl p-3 text-center detection-stat">
+                        <p class="text-2xl font-bold text-accent-purple font-space counter" data-target="12">0</p>
+                        <p class="text-xs text-gray-500 mt-1">Cameras Active</p>
+                    </div>
+                    <div class="glass-panel-dark rounded-xl p-3 text-center detection-stat">
+                        <p class="text-2xl font-bold text-accent-orange font-space">0.3s</p>
+                        <p class="text-xs text-gray-500 mt-1">Detection Speed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SECTION 4: SMART MAP ===== -->
+    <section id="map" class="relative min-h-screen flex items-center">
+        <div class="max-w-7xl mx-auto px-6 py-20 grid md:grid-cols-5 gap-8 items-start">
+            <div class="md:col-span-3 z-10">
+                <span class="inline-block px-4 py-1.5 rounded-full border border-accent-green/30 text-accent-green text-xs font-space tracking-widest uppercase mb-6 section-tag">Smart Reporting</span>
+                <h2 class="font-space font-bold text-3xl md:text-5xl leading-tight mb-6">
+                    <span class="block text-white">Real-time</span>
+                    <span class="block text-gradient-green">City Intelligence Map</span>
+                </h2>
+                <div id="map-canvas-container" class="w-full aspect-video rounded-2xl overflow-hidden glass-panel relative">
+                    <!-- Map markers will be added by JS -->
+                    <div class="map-grid"></div>
+                    <div class="map-marker marker-1"><div class="marker-pulse"></div></div>
+                    <div class="map-marker marker-2"><div class="marker-pulse"></div></div>
+                    <div class="map-marker marker-3"><div class="marker-pulse"></div></div>
+                    <div class="map-marker marker-4"><div class="marker-pulse"></div></div>
+                    <div class="map-marker marker-5"><div class="marker-pulse"></div></div>
+                </div>
+            </div>
+            <div class="md:col-span-2 space-y-4 z-10">
+                <div class="alert-card glass-panel rounded-2xl p-5 opacity-0 translate-y-8 alert-1">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-accent-red/20 flex items-center justify-center flex-shrink-0">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-accent-red">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-space font-semibold text-sm text-white">Location Detected</p>
+                            <p class="text-xs text-gray-400 mt-1">Sector 15, MG Road Junction</p>
+                            <p class="text-[10px] text-accent-cyan mt-2 font-space">📍 28.6139° N, 77.2090° E</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 h-px bg-gradient-to-r from-transparent via-gray-700 to-transparent"></div>
+                    <p class="text-[10px] text-gray-500 mt-2 font-space">2 minutes ago</p>
+                </div>
+
+                <div class="alert-card glass-panel rounded-2xl p-5 opacity-0 translate-y-8 alert-2">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-accent-orange/20 flex items-center justify-center flex-shrink-0">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-accent-orange">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-space font-semibold text-sm text-white">Complaint Generated</p>
+                            <p class="text-xs text-gray-400 mt-1">Auto-filed complaint #NS-2847</p>
+                            <p class="text-[10px] text-accent-green mt-2 font-space">✓ Assigned to Ward Officer</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 h-px bg-gradient-to-r from-transparent via-gray-700 to-transparent"></div>
+                    <p class="text-[10px] text-gray-500 mt-2 font-space">1 minute ago</p>
+                </div>
+
+                <div class="alert-card glass-panel rounded-2xl p-5 opacity-0 translate-y-8 alert-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-accent-green/20 flex items-center justify-center flex-shrink-0">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-accent-green">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-space font-semibold text-sm text-white">Alert Sent</p>
+                            <p class="text-xs text-gray-400 mt-1">Municipal authority notified via SMS + App</p>
+                            <p class="text-[10px] text-accent-cyan mt-2 font-space">⚡ Priority: HIGH</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 h-px bg-gradient-to-r from-transparent via-gray-700 to-transparent"></div>
+                    <p class="text-[10px] text-gray-500 mt-2 font-space">Just now</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SECTION 5: ROUTE OPTIMIZATION ===== -->
+    <section id="route" class="relative min-h-screen flex items-center">
+        <div class="max-w-7xl mx-auto px-6 py-20">
+            <div class="text-center mb-16 z-10 relative">
+                <span class="inline-block px-4 py-1.5 rounded-full border border-accent-purple/30 text-accent-purple text-xs font-space tracking-widest uppercase mb-6 section-tag">Route Optimization</span>
+                <h2 class="font-space font-bold text-3xl md:text-5xl leading-tight">
+                    <span class="block text-white">Intelligent Route</span>
+                    <span class="block text-gradient-purple">Planning Engine</span>
+                </h2>
+                <p class="text-gray-400 text-lg mt-6 max-w-2xl mx-auto">
+                    AI generates the most efficient route for garbage collection, reducing fuel consumption and ensuring timely pickup.
+                </p>
+            </div>
+            
+            <div class="route-visual glass-panel rounded-3xl p-6 md:p-8 max-w-5xl mx-auto relative overflow-hidden">
+                <div id="route-canvas-container" class="w-full aspect-video rounded-2xl overflow-hidden bg-dark-800 relative">
+                    <!-- Route SVG overlay -->
+                    <svg id="route-svg" class="absolute inset-0 w-full h-full" viewBox="0 0 800 450" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#a855f7"/>
+                                <stop offset="50%" stop-color="#00f0ff"/>
+                                <stop offset="100%" stop-color="#00ff88"/>
+                            </linearGradient>
+                        </defs>
+                        <path id="route-path" d="M 50,400 C 100,350 150,200 250,250 S 400,100 500,200 S 650,350 750,150" 
+                              fill="none" stroke="url(#routeGrad)" stroke-width="3" stroke-dasharray="1500" stroke-dashoffset="1500" stroke-linecap="round"/>
+                        <!-- Stop markers -->
+                        <circle class="route-stop" cx="50" cy="400" r="6" fill="#a855f7"/>
+                        <circle class="route-stop" cx="250" cy="250" r="6" fill="#00f0ff"/>
+                        <circle class="route-stop" cx="500" cy="200" r="6" fill="#00f0ff"/>
+                        <circle class="route-stop" cx="750" cy="150" r="6" fill="#00ff88"/>
+                    </svg>
+                    <!-- Truck icon -->
+                    <div id="truck-icon" class="absolute opacity-0">
+                        <div class="w-10 h-10 rounded-xl bg-accent-green/20 border border-accent-green/40 flex items-center justify-center">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-accent-green">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <!-- Route stats -->
+                <div class="grid grid-cols-3 gap-4 mt-6">
+                    <div class="glass-panel-dark rounded-xl p-4 text-center">
+                        <p class="text-2xl font-bold text-accent-purple font-space">37%</p>
+                        <p class="text-xs text-gray-500 mt-1">Fuel Saved</p>
+                    </div>
+                    <div class="glass-panel-dark rounded-xl p-4 text-center">
+                        <p class="text-2xl font-bold text-accent-cyan font-space">2.1x</p>
+                        <p class="text-xs text-gray-500 mt-1">Faster Collection</p>
+                    </div>
+                    <div class="glass-panel-dark rounded-xl p-4 text-center">
+                        <p class="text-2xl font-bold text-accent-green font-space">98%</p>
+                        <p class="text-xs text-gray-500 mt-1">Coverage Rate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SECTION 6: TRANSFORMATION ===== -->
+    <section id="transform" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div class="text-center z-10 px-4">
+            <span class="inline-block px-4 py-1.5 rounded-full border border-accent-green/30 text-accent-green text-xs font-space tracking-widest uppercase mb-8 section-tag">Transformation</span>
+            <h2 class="font-space font-bold text-4xl md:text-6xl lg:text-7xl leading-tight transform-title">
+                <span class="block text-white">From Pollution to</span>
+                <span class="block text-gradient-green">Clean Smart Cities</span>
+            </h2>
+            <p class="text-gray-400 text-lg mt-8 max-w-xl mx-auto">
+                Watch the transformation as AI-powered systems clean up neighborhoods and create healthier communities.
+            </p>
+            
+            <!-- Before/After slider -->
+            <div class="transform-comparison max-w-4xl mx-auto mt-12 rounded-3xl overflow-hidden relative">
+                <div class="comparison-container relative w-full aspect-video">
+                    <div id="dirty-city-canvas" class="absolute inset-0 w-full h-full"></div>
+                    <div id="clean-city-canvas" class="absolute inset-0 w-full h-full" style="clip-path: inset(0 50% 0 0)"></div>
+                    <div id="comparison-slider" class="absolute top-0 left-1/2 h-full w-1 bg-white/50 cursor-ew-resize z-20 transform -translate-x-1/2">
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 flex items-center justify-center">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                <path d="M8 4l-6 8 6 8M16 4l6 8-6 8"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="absolute top-4 left-4 glass-panel px-3 py-1 rounded-lg text-xs font-space text-accent-red z-10">BEFORE</div>
+                    <div class="absolute top-4 right-4 glass-panel px-3 py-1 rounded-lg text-xs font-space text-accent-green z-10">AFTER</div>
+                </div>
+            </div>
+            
+            <!-- Impact metrics -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12 max-w-4xl mx-auto">
+                <div class="glass-panel rounded-2xl p-5 transform-stat">
+                    <p class="text-3xl font-bold text-accent-green font-space">85%</p>
+                    <p class="text-sm text-gray-400 mt-1">Cleaner Streets</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-5 transform-stat">
+                    <p class="text-3xl font-bold text-accent-cyan font-space">4x</p>
+                    <p class="text-sm text-gray-400 mt-1">Faster Response</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-5 transform-stat">
+                    <p class="text-3xl font-bold text-accent-purple font-space">60%</p>
+                    <p class="text-sm text-gray-400 mt-1">Less Fuel Used</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-5 transform-stat">
+                    <p class="text-3xl font-bold text-accent-green font-space">∞</p>
+                    <p class="text-sm text-gray-400 mt-1">Healthier Lives</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SECTION 7: DEMO CTA ===== -->
+    <section id="demo" class="relative min-h-screen flex items-center">
+        <div class="max-w-7xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
+            <div class="demo-text z-10">
+                <span class="inline-block px-4 py-1.5 rounded-full border border-accent-cyan/30 text-accent-cyan text-xs font-space tracking-widest uppercase mb-6 section-tag">Try It Now</span>
+                <h2 class="font-space font-bold text-3xl md:text-5xl leading-tight mb-6">
+                    <span class="block text-white">Experience the</span>
+                    <span class="block text-gradient">AI Detection Demo</span>
+                </h2>
+                <p class="text-gray-400 text-lg leading-relaxed">
+                    Upload any image of garbage and watch our AI system detect, classify, and locate it in real-time. See how Nagrik Sahayak transforms waste detection.
+                </p>
+            </div>
+            
+            <div class="demo-ui z-10">
+                <div class="glass-panel rounded-3xl p-6 md:p-8">
+                    <!-- Upload Area -->
+                    <div id="upload-area" class="border-2 border-dashed border-gray-600 rounded-2xl p-8 text-center cursor-pointer hover:border-accent-cyan/50 transition-colors group">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-accent-cyan/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-accent-cyan">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm text-gray-400 font-space">Drop garbage image here or <span class="text-accent-cyan">browse</span></p>
+                        <p class="text-xs text-gray-600 mt-2">Supports JPG, PNG up to 10MB</p>
+                    </div>
+                    
+                    <!-- Processing Steps -->
+                    <div class="mt-6 space-y-3">
+                        <div class="demo-step flex items-center gap-3 glass-panel-dark rounded-xl p-3 opacity-50" id="step-upload">
+                            <div class="w-8 h-8 rounded-lg bg-accent-cyan/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-accent-cyan text-sm font-bold">1</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold">Upload Garbage Image</p>
+                                <p class="text-xs text-gray-500">Image received and processed</p>
+                            </div>
+                            <div class="step-check hidden">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-accent-green">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="demo-step flex items-center gap-3 glass-panel-dark rounded-xl p-3 opacity-50" id="step-detect">
+                            <div class="w-8 h-8 rounded-lg bg-accent-green/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-accent-green text-sm font-bold">2</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold">AI Detects Garbage</p>
+                                <p class="text-xs text-gray-500">YOLOv8 model classification active</p>
+                            </div>
+                            <div class="step-check hidden">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-accent-green">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="demo-step flex items-center gap-3 glass-panel-dark rounded-xl p-3 opacity-50" id="step-map">
+                            <div class="w-8 h-8 rounded-lg bg-accent-purple/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-accent-purple text-sm font-bold">3</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold">Location Added to Map</p>
+                                <p class="text-xs text-gray-500">GPS coordinates mapped & complaint filed</p>
+                            </div>
+                            <div class="step-check hidden">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-accent-green">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Analyze button -->
+                    <button id="analyze-btn" class="w-full mt-6 py-4 rounded-2xl font-space font-semibold text-dark-900 bg-gradient-to-r from-accent-cyan to-accent-green hover:shadow-lg hover:shadow-accent-cyan/20 transition-all duration-300 text-sm tracking-wide">
+                        ⚡ Analyze with AI
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="relative z-10 border-t border-gray-800/50">
+        <div class="max-w-7xl mx-auto px-6 py-16">
+            <div class="grid md:grid-cols-4 gap-12">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent-cyan to-accent-green flex items-center justify-center font-space font-bold text-dark-900 text-lg">
+                            NS
+                        </div>
+                        <span class="font-space font-semibold text-xl">Nagrik Sahayak</span>
+                    </div>
+                    <p class="text-gray-400 text-sm max-w-md leading-relaxed">
+                        AI-powered Smart Garbage Detection and Management System. Making cities cleaner with computer vision, drone surveillance, and intelligent waste management.
+                    </p>
+                    <div class="flex gap-3 mt-6">
+                        <a href="#" class="w-10 h-10 rounded-xl bg-dark-700 hover:bg-dark-600 flex items-center justify-center transition-colors">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-xl bg-dark-700 hover:bg-dark-600 flex items-center justify-center transition-colors">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-space font-semibold text-sm mb-4">Technology</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-accent-cyan transition-colors">Computer Vision</a></li>
+                        <li><a href="#" class="hover:text-accent-cyan transition-colors">YOLOv8 Detection</a></li>
+                        <li><a href="#" class="hover:text-accent-cyan transition-colors">Route Optimization</a></li>
+                        <li><a href="#" class="hover:text-accent-cyan transition-colors">Drone Surveillance</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-space font-semibold text-sm mb-4">Connect</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-accent-cyan transition-colors">Documentation</a></li>
+                        <li><a href="#" class="hover:text-accent-cyan transition-colors">API Reference</a></li>
+                        <li><a href="#" class="hover:text-accent-cyan transition-colors">GitHub</a></li>
+                        <li><a href="#" class="hover:text-accent-cyan transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-12 pt-6 border-t border-gray-800/50 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-xs text-gray-500 font-space">© 2026 Nagrik Sahayak. Built for a smarter India.</p>
+                <p class="text-xs text-gray-600 font-space">AI-Powered Smart City Solution 🇮🇳</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
